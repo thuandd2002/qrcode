@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tạo QR Code</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    input {
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    #qrcode {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Tạo QR Code (chuẩn)</h2>
+
+  <input
+    type="text"
+    id="text"
+    placeholder="Nhập nội dung QR (vd: 12345)"
+    value="HELLO-QR-123"
+  />
+
+  <div id="qrcode"></div>
+
+  <script>
+    const qrBox = document.getElementById("qrcode");
+    let qr;
+
+    function makeQR(text) {
+      qrBox.innerHTML = "";
+      qr = new QRCode(qrBox, {
+        text: text,
+        width: 300,
+        height: 300,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H // chịu lỗi cao
+      });
+    }
+
+    // tạo QR mặc định
+    makeQR(document.getElementById("text").value);
+
+    document.getElementById("text").addEventListener("input", (e) => {
+      makeQR(e.target.value);
+    });
+  </script>
+
+</body>
+</html>

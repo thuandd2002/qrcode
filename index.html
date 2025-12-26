@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quét QR Code</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+
+    <!-- html5-qrcode -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #000;
+        color: #fff;
+        text-align: center;
+      }
+
+      h2 {
+        margin: 15px 0;
+        font-size: 18px;
+      }
+
+      #reader {
+        width: 100%;
+        max-width: 420px;
+        margin: auto;
+      }
+
+      .result {
+        padding: 12px;
+        background: #111;
+        font-size: 14px;
+        word-break: break-all;
+        min-height: 40px;
+      }
+
+      .btn {
+        margin: 8px;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        background: #0d6efd;
+        color: #fff;
+        font-size: 14px;
+      }
+
+      input[type='file'] {
+        margin: 10px;
+        color: white;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Quét QR Code</h2>
+
+    <div id="reader"></div>
+
+    <div class="result" id="result">Đưa QR vào khung để quét</div>
+
+    <input type="file" id="qr-upload" accept="image/*" />
+
+    <button class="btn" onclick="restartScan()">Quét lại</button>
+
+    <script>
+      const resultBox = document.getElementById('result')
+      const uploadInput = document.getElementById('qr-upload')
+
+      const html5QrCode = new Html5Qrcode('reader')
+      let scanned = false
+
+      /* =========================
+         CAMERA SCAN
+      ========================= */
+      function startCameraScan() {
+        scanned = false
+        resultBox.innerText = 'Đưa QR vào khung để quét'
+
+        html5QrCode
+          .start(
+            { facingMode: 'environment' },
+            {
+              fps: 30,
+              qrbox: { width: 300, height: 300 },
+              disableFlip: true,
+            },
+            (decodedText) => {
+              if (scanned) return
+              scanned = true
+              console.log(decodedText);
+
+              resultBox.innerText = decodedText
+              stopCamera()
+            },
+            () => {}
+          )
+          .catch(() => {
+            resultBox.innerText = 'Không thể mở camera'
+          })
+      }
+
+      function stopCamera() {
+        if (html5QrCode.isScanning) {
+          return html5QrCode.stop()
+        }
+        return Promise.resolve()
+      }
+
+      /* =========================
+         UPLOAD IMAGE SCAN
+      ========================= */
+      uploadInput.addEventListener('change', function (e) {
+        const file = e.target.files[0]
+        if (!file) return
+
+        resultBox.innerText = 'Đang quét ảnh...'
+
+        stopCamera().then(() => {
+          html5QrCode
+            .scanFile(file, true)
+            .then((decodedText) => {
+              resultBox.innerText = decodedText
+            })
+            .catch(() => {
+              resultBox.innerText = 'Không tìm thấy QR trong ảnh'
+            })
+        })
+      })
+
+      /* =========================
+         RESET & RESTART
+      ========================= */
+      function restartScan() {
+        uploadInput.value = ''
+        stopCamera().then(() => {
+          startCameraScan()
+        })
+      }
+
+      /* =========================
+         AUTO START
+      ========================= */
+      startCameraScan()
+    </script>
+  </body>
+</html>
